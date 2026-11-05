@@ -48,7 +48,7 @@ export function useTaskListService(api?: PanePluginApi | null) {
         null;
 
     async function assertPost(listId: string) {
-        if (!paneApi?.posts) throw new Error('Posts API unavailable');
+        if (!paneApi?.posts) throw new Error('Task lists are unavailable. Reload the app and try again.');
         const result = await paneApi.posts.get({ id: listId });
         if (!result.ok) throw new Error(result.message);
         return result.post;
@@ -85,7 +85,7 @@ export function useTaskListService(api?: PanePluginApi | null) {
     }
 
     async function loadOrCreateDefaultList(): Promise<{ id: string; title: string; meta: TaskListMetaV1 }> {
-        if (!paneApi?.posts) throw new Error('Posts API unavailable');
+        if (!paneApi?.posts) throw new Error('Task lists are unavailable. Reload the app and try again.');
         const result = await paneApi.posts.listByType({ postType: TASK_LIST_POST_TYPE, limit: 1 });
         if (result.ok && result.posts.length > 0) {
             const post = result.posts[0];
@@ -103,7 +103,7 @@ export function useTaskListService(api?: PanePluginApi | null) {
     }
 
     async function createList(title: string) {
-        if (!paneApi?.posts) throw new Error('Posts API unavailable');
+        if (!paneApi?.posts) throw new Error('Task lists are unavailable. Reload the app and try again.');
         const created = await paneApi.posts.create({
             postType: TASK_LIST_POST_TYPE,
             title: title.trim() || 'Untitled Tasks',
@@ -115,7 +115,7 @@ export function useTaskListService(api?: PanePluginApi | null) {
     }
 
     async function renameList(listId: string, title: string) {
-        if (!paneApi?.posts) throw new Error('Posts API unavailable');
+        if (!paneApi?.posts) throw new Error('Task lists are unavailable. Reload the app and try again.');
         const nextTitle = title.trim();
         if (!nextTitle) throw new Error('Title is required');
         const result = await paneApi.posts.update({
@@ -127,7 +127,7 @@ export function useTaskListService(api?: PanePluginApi | null) {
     }
 
     async function deleteList(listId: string) {
-        if (!paneApi?.posts) throw new Error('Posts API unavailable');
+        if (!paneApi?.posts) throw new Error('Task lists are unavailable. Reload the app and try again.');
         const result = await paneApi.posts.delete({
             id: listId,
             source: 'tasks-pane:delete-list',

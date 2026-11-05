@@ -12,7 +12,7 @@ export function parseModelJson<T>(
     schema: z.ZodType<T>
 ): { ok: true; data: T } | { ok: false; error: string } {
     const jsonString = extractFirstJsonObject(input);
-    if (!jsonString) return { ok: false, error: 'No JSON object found in model response' };
+    if (!jsonString) return { ok: false, error: 'The AI response could not be read. Please try again.' };
 
     try {
         const parsed = JSON.parse(jsonString) as unknown;
@@ -20,14 +20,14 @@ export function parseModelJson<T>(
         if (!validated.success) {
             return {
                 ok: false,
-                error: validated.error.issues[0]?.message ?? 'Invalid model response shape',
+                error: 'The AI response was incomplete. Please try again.',
             };
         }
         return { ok: true, data: validated.data };
     } catch (error) {
         return {
             ok: false,
-            error: error instanceof Error ? error.message : 'Failed to parse model JSON',
+            error: 'The AI response could not be read. Please try again.',
         };
     }
 }

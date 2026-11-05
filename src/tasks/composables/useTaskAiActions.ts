@@ -39,7 +39,7 @@ export function scoreTaskFallback(task: TaskItem): { score: number; reason: stri
     if (/refactor|migrate|architecture|incident|urgent/i.test(task.title)) score += 2;
     if (/quick|tiny|buy|email/i.test(task.title)) score -= 1;
     score = Math.min(10, Math.max(1, score));
-    return { score, reason: 'Fallback heuristic (title length, keywords, subtasks).' };
+    return { score, reason: 'Estimated from the task description and subtasks.' };
 }
 
 export function useTaskAiActions() {
@@ -99,7 +99,7 @@ export function useTaskAiActions() {
             return {
                 ok: true as const,
                 ratings: tasks.map((task) => ({ task_id: task.id, ...scoreTaskFallback(task) })),
-                fallbackNotice: 'AI difficulty unavailable, using deterministic local fallback.',
+                fallbackNotice: 'AI sorting is unavailable. Tasks were sorted using a basic estimate.',
             };
         }
     }
