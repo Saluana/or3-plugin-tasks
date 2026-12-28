@@ -41,6 +41,12 @@ or3-plugin-tasks/
 
 ---
 
+## Agent access
+
+The plugin registers its existing tools with OR3 Chat. In a connected agent’s chat, select the agent name and **Tool access**. For example, allow **Search task lists** and set **Add a task** to **Ask first**. Review the list, title and notes before approving. Other tools stay off until you enable them. Keep the chat open for the plugin to run.
+
+The plugin owns the task definitions, validation, handlers and list updates. The host provides permissions and the normal registry executor. If a write cannot be confirmed, check the list before retrying.
+
 ## Installation
 
 This plugin supports two installation paths: via the **Admin Panel** (for running OR3 instances) or via **NPM / Local Link** (for developers building OR3 from source).

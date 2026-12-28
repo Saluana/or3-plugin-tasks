@@ -115,26 +115,25 @@ function matchesSearch(task: {
 
 export function registerTaskTools() {
     const registry = useToolRegistry();
-    const service = useTaskListService();
     const ai = useTaskAiActions();
 
-    const handlers: Record<string, (args: unknown) => Promise<string>> = {
-        async or3_tasks_create_list(args) {
+    const handlers: Record<string, (args: unknown, service: ReturnType<typeof useTaskListService>) => Promise<string>> = {
+        async or3_tasks_create_list(args, service) {
             const parsed = parseArgs(createListArgsSchema, args);
             const listId = await service.createList(parsed.title);
             return ok({ listId, title: parsed.title });
         },
-        async or3_tasks_update_list(args) {
+        async or3_tasks_update_list(args, service) {
             const parsed = parseArgs(updateListArgsSchema, args);
             await service.renameList(parsed.listId, parsed.title);
             return ok({ listId: parsed.listId, title: parsed.title });
         },
-        async or3_tasks_delete_list(args) {
+        async or3_tasks_delete_list(args, service) {
             const parsed = parseArgs(deleteListArgsSchema, args);
             await service.deleteList(parsed.listId);
             return ok({ deleted: true, listId: parsed.listId });
         },
-        async or3_tasks_add_item(args) {
+        async or3_tasks_add_item(args, service) {
             const parsed = parseArgs(addItemArgsSchema, args);
             const task = await service.addTask(parsed.listId, {
                 title: parsed.title,
@@ -142,12 +141,12 @@ export function registerTaskTools() {
             });
             return ok({ taskId: task.id });
         },
-        async or3_tasks_remove_item(args) {
+        async or3_tasks_remove_item(args, service) {
             const parsed = parseArgs(removeItemArgsSchema, args);
             await service.removeTask(parsed.listId, parsed.taskId);
             return ok({ removed: true, taskId: parsed.taskId });
         },
-        async or3_tasks_update_item(args) {
+        async or3_tasks_update_item(args, service) {
             const parsed = parseArgs(updateItemArgsSchema, args);
             const task = await service.updateTask(parsed.listId, parsed.taskId, {
                 title: parsed.title,
@@ -156,32 +155,31 @@ export function registerTaskTools() {
             });
             return ok({ taskId: task.id, status: task.status });
         },
-        async or3_tasks_reorganize(args) {
+        async or3_tasks_reorganize(args, service) {
             const parsed = parseArgs(reorganizeArgsSchema, args);
             await service.reorderTasks(parsed.listId, parsed.orderedTaskIds);
             return ok({ reordered: true });
         },
-        async or3_tasks_create_subtask(args) {
+        async or3_tasks_create_subtask(args, service) {
             const parsed = parseArgs(createSubtaskArgsSchema, args);
             const subtask = await service.addSubtask(parsed.listId, parsed.taskId, parsed.title);
             return ok({ subtaskId: subtask.id });
         },
-        async or3_tasks_complete_subtask(args) {
+        async or3_tasks_complete_subtask(args, service) {
             const parsed = parseArgs(completeSubtaskArgsSchema, args);
             const done = parsed.done ?? true;
             await service.setSubtaskDone(parsed.listId, parsed.taskId, parsed.subtaskId, done);
             return ok({ subtaskId: parsed.subtaskId, done });
         },
-        async or3_tasks_remove_subtask(args) {
+        async or3_tasks_remove_subtask(args, service) {
             const parsed = parseArgs(removeSubtaskArgsSchema, args);
             await service.removeSubtask(parsed.listId, parsed.taskId, parsed.subtaskId);
             return ok({ removed: true, subtaskId: parsed.subtaskId });
         },
-        async or3_tasks_sort_by_difficulty(args) {
+        async or3_tasks_sort_by_difficulty(args, service) {
             const parsed = parseArgs(sortByDifficultyArgsSchema, args);
-            const post = await (globalThis as any).__or3PanePluginApi?.posts?.get({ id: parsed.listId });
-            if (!post?.ok) return fail('not_found', 'list not found');
-            const meta = service.readMeta(post.post.meta);
+            const post = await service.assertPost(parsed.listId);
+            const meta = service.readMeta(post.meta);
             const analysis = await ai.analyzeDifficulty(meta.tasks);
             for (const rating of analysis.ratings) {
                 await service.updateTask(parsed.listId, rating.task_id, {
@@ -192,7 +190,7 @@ export function registerTaskTools() {
             await service.sortByDifficulty(parsed.listId, parsed.mode);
             return ok({ mode: parsed.mode, fallback: Boolean(analysis.fallbackNotice) });
         },
-        async or3_tasks_search_lists(args) {
+        async or3_tasks_search_lists(args, service) {
             const parsed = parseArgs(searchListsArgsSchema, args);
             const queryLower = parsed.query.toLowerCase();
             const postApi = (globalThis as any).__or3PanePluginApi?.posts;
@@ -274,8 +272,8 @@ export function registerTaskTools() {
 
     taskToolDefs.forEach((def) => {
         registry.registerTool(
-            def as any,
-            async (args) => {
+            { ...def, ui: { ...def.ui, postReferences: { listId: TASK_LIST_POST_TYPE } } },
+            async (args, context) => {
                 try {
                     const fn = handlers[def.function.name];
                     if (!fn) {
@@ -284,7 +282,8 @@ export function registerTaskTools() {
                             `No handler for ${def.function.name}`
                         );
                     }
-                    return await fn(args);
+                    const scope = context?.origin === 'agent' ? context : undefined;
+                    return await fn(args, useTaskListService(undefined, scope));
                 } catch (error) {
                     if (error instanceof Error && /invalid|required|At least one update field/i.test(error.message)) {
                         return fail('invalid_args', error.message);
@@ -297,7 +296,7 @@ export function registerTaskTools() {
                     );
                 }
             },
-            { runtime: 'client' }
+            { runtime: 'client', ownerPluginId: 'or3-tasks' }
         );
     });
 

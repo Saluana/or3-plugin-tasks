@@ -1,7 +1,6 @@
 <template>
   <div :class="paneFrameClass" class="flex flex-col h-full">
-    <!-- Header with built-in pane chrome safe-area clearance -->
-    <PaneHeader class="border-b-[length:var(--md-border-width)] border-b-[color:var(--md-border-color)] shrink-0 bg-[var(--md-surface)]/25 backdrop-blur-md z-10">
+    <header class="task-pane-header flex items-center gap-3 border-b-[length:var(--md-border-width)] border-b-[color:var(--md-border-color)] shrink-0 bg-[var(--md-surface)]/25 backdrop-blur-md z-10">
       <h3 class="min-w-0 flex-1 font-semibold text-sm text-[var(--md-on-surface)] tracking-wider truncate">{{ headerTitle }}</h3>
       <!-- Sort mode picker -->
       <UPopover :content="{ side: 'bottom', align: 'end', sideOffset: 4 }">
@@ -16,7 +15,7 @@
           </div>
         </template>
       </UPopover>
-    </PaneHeader>
+    </header>
 
     <!-- Scrollable content — max-w-2xl centers on wide single-pane layouts -->
     <div class="flex-1 overflow-y-auto">
@@ -77,7 +76,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useIcon } from '~/composables/useIcon';
 import { getGlobalMultiPaneApi } from '~/utils/multiPaneApi';
-import PaneHeader from '~/components/panes/PaneHeader.vue';
 import TaskItemCard from './TaskItemCard.vue';
 import { useTaskListService } from '../composables/useTaskListService';
 import { useTaskAiActions } from '../composables/useTaskAiActions';
@@ -318,6 +316,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.task-pane-header {
+  padding: calc(.75rem + var(--or3-pane-chrome-top-clearance, 0px))
+    calc(1rem + var(--or3-pane-chrome-right-clearance, 0px))
+    .75rem calc(1rem + var(--or3-pane-chrome-left-clearance, 0px));
+}
+
 .task-pane-bordered {
   border-right-width: var(--md-border-width, 1px);
   border-right-color: var(--md-border-color, #e0e0e0);

@@ -1,3 +1,4 @@
+import type { ToolExecutionContext } from '~/utils/chat/tools-public';
 import type { PanePluginApi } from '~/plugins/pane-plugin-api.client';
 import {
     TASK_LIST_POST_TYPE,
@@ -41,7 +42,7 @@ export function inferLocalLabel(title: string): TaskLabel {
     return 'uncategorized';
 }
 
-export function useTaskListService(api?: PanePluginApi | null) {
+export function useTaskListService(api?: PanePluginApi | null, review?: ToolExecutionContext) {
     const paneApi =
         api ??
         (globalThis as { __or3PanePluginApi?: PanePluginApi }).__or3PanePluginApi ??
@@ -51,6 +52,8 @@ export function useTaskListService(api?: PanePluginApi | null) {
         if (!paneApi?.posts) throw new Error('Task lists are unavailable. Reload the app and try again.');
         const result = await paneApi.posts.get({ id: listId });
         if (!result.ok) throw new Error(result.message);
+        if (result.post.deleted || result.post.postType !== TASK_LIST_POST_TYPE) throw Error('Task list unavailable.');
+        await review?.assertToolAuthorized?.();
         return result.post;
     }
 
@@ -78,6 +81,7 @@ export function useTaskListService(api?: PanePluginApi | null) {
         const result = await paneApi!.posts.update({
             id: listId,
             patch: { meta: next },
+            ...(review && { review: { context: review, clock: post.clock } }),
             source: 'tasks-pane:meta-update',
         });
         if (!result.ok) throw new Error(result.message);
@@ -108,6 +112,7 @@ export function useTaskListService(api?: PanePluginApi | null) {
             postType: TASK_LIST_POST_TYPE,
             title: title.trim() || 'Untitled Tasks',
             meta: defaultMeta(),
+            ...(review && { context: review }),
             source: 'tasks-pane:create-list',
         });
         if (!created.ok) throw new Error(created.message);
@@ -118,7 +123,9 @@ export function useTaskListService(api?: PanePluginApi | null) {
         if (!paneApi?.posts) throw new Error('Task lists are unavailable. Reload the app and try again.');
         const nextTitle = title.trim();
         if (!nextTitle) throw new Error('Title is required');
+        const post = await assertPost(listId);
         const result = await paneApi.posts.update({
+            ...(review && { review: { context: review, clock: post.clock } }),
             id: listId,
             patch: { title: nextTitle },
             source: 'tasks-pane:rename-list',
@@ -128,7 +135,9 @@ export function useTaskListService(api?: PanePluginApi | null) {
 
     async function deleteList(listId: string) {
         if (!paneApi?.posts) throw new Error('Task lists are unavailable. Reload the app and try again.');
+        const post = await assertPost(listId);
         const result = await paneApi.posts.delete({
+            ...(review && { review: { context: review, clock: post.clock } }),
             id: listId,
             source: 'tasks-pane:delete-list',
         });
@@ -358,6 +367,7 @@ export function useTaskListService(api?: PanePluginApi | null) {
     }
 
     return {
+        assertPost,
         defaultMeta,
         normalizeDueAt,
         readMeta,

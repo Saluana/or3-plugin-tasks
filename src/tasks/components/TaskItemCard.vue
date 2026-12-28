@@ -1,14 +1,15 @@
 <template>
   <div
-    class="group/card transition-all duration-200"
+    class="task-card group/card transition-all duration-200"
     :class="task.status === 'done' ? 'opacity-50 grayscale-[50%] bg-transparent border-dashed border-[length:var(--md-border-width)] border-[color:var(--md-border-color)] rounded-[var(--md-border-radius)]' : 'bg-[var(--md-surface)]/40 backdrop-blur-md border-[length:var(--md-border-width)] border-[color:var(--md-border-color)] rounded-[var(--md-border-radius)] shadow-sm'"
   >
     <!-- Title row -->
-    <div class="flex items-center gap-3 px-4 pt-4 pb-2">
+    <div class="task-title-row flex items-center gap-3 px-4 pt-4 pb-2">
       <UCheckbox :model-value="task.status === 'done'" :ui="{ base: 'w-4 h-4 transition-colors' }" class="shrink-0 self-center" @update:model-value="$emit('toggle-done', task.id, $event === true)" />
       <div class="flex-1 min-w-0 flex flex-col">
         <UInput
           v-model="titleDraft"
+          aria-label="Task title"
           size="sm"
           variant="none"
           :ui="{ base: 'ring-0 shadow-none border-0 font-medium text-[color:var(--md-on-surface)] transition-colors p-0' }"
@@ -17,6 +18,7 @@
           @blur="commitTitle"
           @keyup.enter="$event.target.blur()"
         />
+        <p v-if="task.notes" class="task-notes text-sm text-muted">{{ task.notes }}</p>
         <!-- Inline metadata (Due Date) -->
         <div v-if="dueDateValue" class="flex items-center gap-1.5 mt-0.5 text-[10px] text-[var(--md-primary)] opacity-80">
           <UIcon :name="iconCalendar" class="w-3 h-3 shrink-0" />
@@ -209,6 +211,28 @@ function openDatePicker() {
 </script>
 
 <style scoped>
+.task-card {
+  container-type: inline-size;
+}
+
+.task-notes {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Leave the title readable on phones and in narrow split panes. */
+@container (max-width: 32rem) {
+  .task-title-row {
+    flex-wrap: wrap;
+    row-gap: .25rem;
+  }
+  .task-title-row .task-card-actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+
 .task-card-actions {
   opacity: 0.35;
   transition: opacity 0.2s ease;
