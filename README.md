@@ -113,6 +113,10 @@ If you are modifying this plugin, ensure the ID remains stable across:
 
 ---
 
+## Type-checking with OR3 Chat
+
+Keep a matching OR3 Chat checkout at `../or3-chat`. Run `bun install --frozen-lockfile` there to prepare the Nuxt types. After installing the plugin dependencies, run `bun run type-check` in this folder. It uses the host’s Vue checker for the plugin components and tool registrations.
+
 ## Building the ZIP
 
 To package the plugin for the admin panel:

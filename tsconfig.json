@@ -1,25 +1,19 @@
 {
+  "extends": "../or3-chat/.nuxt/tsconfig.app.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
     "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
     "noEmit": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    "types": ["node"],
-    "paths": {
-      "~~/*": ["../or3-chat/*"],
-      "~~": ["../or3-chat"],
-      "~/*": ["../or3-chat/app/*"],
-      "~": ["../or3-chat/app"],
-      "#imports": ["../or3-chat/.nuxt/imports"],
-      "or3-scroll": ["../or3-chat/node_modules/or3-scroll"]
-    }
+    "types": ["node", "vite/client"]
   },
-  "include": ["plugin.client.ts", "src/**/*.ts", "src/**/*.vue", "scripts/**/*.mjs"],
+  "include": [
+    "../or3-chat/.nuxt/nuxt.d.ts",
+    "../or3-chat/app/**/*.d.ts",
+    "../or3-chat/shared/**/*.d.ts",
+    "../or3-chat/*.d.ts",
+    "plugin.client.ts",
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "scripts/**/*.mjs"
+  ],
   "exclude": ["node_modules", "dist"]
 }

@@ -23,7 +23,7 @@
   },
   "scripts": {
     "build:zip": "bun run scripts/build-zip.mjs",
-    "type-check": "tsc --noEmit"
+    "type-check": "node ../or3-chat/node_modules/vue-tsc/bin/vue-tsc.js --noEmit"
   },
   "peerDependencies": {
     "@nuxt/kit": "^3.0.0 || ^4.0.0",
